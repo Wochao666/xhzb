@@ -1,34 +1,41 @@
 package com.xhzb.nursing.controller;
 
+
 import com.xhzb.common.core.controller.BaseController;
 import com.xhzb.common.core.domain.AjaxResult;
-import com.xhzb.nursing.service.ChatHistoryService;
+import com.xhzb.nursing.domain.vo.MessageVo;
+import com.xhzb.nursing.service.IChatHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-/**
- * @Description ChatHistoryController
- * @Author songyu
- * @Date 2026-07-19
- */
-@RequestMapping("/ai")
-@RestController
-public class ChatHistoryController extends BaseController {
-    @Autowired
-    private ChatHistoryService chatHistoryService;
 
-    @GetMapping("/chatHistory")
-    public AjaxResult history() {
-        //调用业务层获取登录用户会话列表
-        List<String> list=chatHistoryService.getChatHistory();
-        return success(list);
+@RestController
+@RequestMapping("/ai/history")
+public class ChatHistoryController extends BaseController {
+
+    @Autowired
+    private IChatHistoryService chatHistoryService;
+
+    @GetMapping
+    public AjaxResult getChatHistoryList() {
+        // 获取会话记录列表
+        List<String> chatIdList = chatHistoryService.getChatHistoryList();
+        return AjaxResult.success(chatIdList);
     }
-    @GetMapping("/history/{chatId}")
-    public AjaxResult getHistory(@PathVariable String chatId){
-        return success(chatHistoryService.getHistory(chatId));
+
+    @GetMapping("/{chatId}")
+    public AjaxResult getByChatId(@PathVariable String chatId) {
+        List<MessageVo> messageVoList = chatHistoryService.getByChatId(chatId);
+        return AjaxResult.success(messageVoList);
+    }
+
+
+    @DeleteMapping("/{chatId}")
+    public AjaxResult deleteChatHistory(@PathVariable String chatId){
+        // 删除会话 以及 聊天信息
+        chatHistoryService.deleteChatHistory(chatId);
+        return AjaxResult.success();
+
     }
 }
