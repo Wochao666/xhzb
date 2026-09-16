@@ -1,6 +1,9 @@
 package com.xhzb.nursing.controller;
 
 import java.util.List;
+
+import com.xhzb.nursing.domain.dto.health.ElderAssessmentDto;
+import com.xhzb.nursing.domain.dto.health.HealthAssessmentDto;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +23,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.xhzb.nursing.domain.HealthAssessment;
+import com.xhzb.nursing.service.IHealthAssessmentReportService;
 import com.xhzb.nursing.service.IHealthAssessmentService;
 import com.xhzb.common.utils.poi.ExcelUtil;
 import com.xhzb.common.core.page.TableDataInfo;
@@ -37,6 +41,9 @@ public class HealthAssessmentController extends BaseController
 {
     @Autowired
     private IHealthAssessmentService healthAssessmentService;
+
+    @Autowired
+    private IHealthAssessmentReportService healthAssessmentReportService;
 
     /**
      * 查询健康评估记录列表
@@ -84,9 +91,9 @@ public class HealthAssessmentController extends BaseController
     @Log(title = "健康评估记录", businessType = BusinessType.INSERT)
     @PostMapping
     @Operation(summary = "新增健康评估记录")
-    public AjaxResult add(@RequestBody HealthAssessment healthAssessment)
+    public AjaxResult add(@RequestBody ElderAssessmentDto elderAssessmentDto)
     {
-        return toAjax(healthAssessmentService.insertHealthAssessment(healthAssessment));
+        return success(healthAssessmentService.saveOrUpdateHealthAssessment(elderAssessmentDto));
     }
 
     /**
@@ -96,9 +103,9 @@ public class HealthAssessmentController extends BaseController
     @Log(title = "健康评估记录", businessType = BusinessType.UPDATE)
     @PutMapping
     @Operation(summary = "修改健康评估记录")
-    public AjaxResult edit(@RequestBody HealthAssessment healthAssessment)
+    public AjaxResult edit(@RequestBody  ElderAssessmentDto elderAssessmentDto)
     {
-        return toAjax(healthAssessmentService.updateHealthAssessment(healthAssessment));
+        return success(healthAssessmentService.updateHealthAssessment(elderAssessmentDto));
     }
 
     /**
@@ -111,5 +118,34 @@ public class HealthAssessmentController extends BaseController
     public AjaxResult remove(@Schema(name = "健康评估记录ID", requiredMode = Schema.RequiredMode.REQUIRED) @PathVariable Long[] ids)
     {
         return toAjax(healthAssessmentService.deleteHealthAssessmentByIds(ids));
+    }
+
+    /**
+     * AI评估流程：保存评估数据并执行两阶段AI分析
+     */
+    @PreAuthorize("@ss.hasPermi('nursing:healthAssessment:add')")
+    @Log(title = "AI健康评估", businessType = BusinessType.INSERT)
+    @PostMapping("/assessmentData")
+    @Operation(summary = "AI评估流程")
+    public AjaxResult assessmentData(@RequestBody ElderAssessmentDto elderAssessmentDto)
+    {
+        try {
+            Long assessmentId = healthAssessmentService.processAssessment(elderAssessmentDto);
+            return success(assessmentId);
+        } catch (Exception e) {
+            return error("AI分析失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 查看评估详情（评估结果报告）
+     */
+    @PreAuthorize("@ss.hasPermi('nursing:healthAssessment:query')")
+    @GetMapping(value = "/report/{id}")
+    @Operation(summary = "查看评估详情报告")
+    public AjaxResult report(@Schema(name = "评估ID", requiredMode = Schema.RequiredMode.REQUIRED)
+            @PathVariable("id") Long id)
+    {
+        return success(healthAssessmentReportService.getByHealthAssessmentId(id));
     }
 }

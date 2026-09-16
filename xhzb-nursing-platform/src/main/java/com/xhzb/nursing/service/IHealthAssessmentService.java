@@ -3,6 +3,9 @@ package com.xhzb.nursing.service;
 import java.util.List;
 import com.xhzb.nursing.domain.HealthAssessment;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.xhzb.nursing.domain.HealthAssessmentDataCollection;
+import com.xhzb.nursing.domain.dto.health.ElderAssessmentDto;
+import com.xhzb.nursing.domain.dto.health.HealthAssessmentDto;
 
 /**
  * 健康评估记录Service接口
@@ -18,7 +21,7 @@ public interface IHealthAssessmentService extends IService<HealthAssessment>
      * @param id 健康评估记录主键
      * @return 健康评估记录
      */
-    public HealthAssessment selectHealthAssessmentById(Long id);
+    public HealthAssessmentDataCollection selectHealthAssessmentById(Long id);
 
     /**
      * 查询健康评估记录列表
@@ -30,19 +33,19 @@ public interface IHealthAssessmentService extends IService<HealthAssessment>
 
     /**
      * 新增健康评估记录
-     * 
-     * @param healthAssessment 健康评估记录
+     *
+     * @param elderAssessmentDto 健康评估记录
      * @return 结果
      */
-    public int insertHealthAssessment(HealthAssessment healthAssessment);
+    public long saveOrUpdateHealthAssessment(ElderAssessmentDto elderAssessmentDto);
 
     /**
      * 修改健康评估记录
      * 
-     * @param healthAssessment 健康评估记录
+     * @param elderAssessmentDto 健康评估记录
      * @return 结果
      */
-    public int updateHealthAssessment(HealthAssessment healthAssessment);
+    public long updateHealthAssessment(ElderAssessmentDto elderAssessmentDto);
 
     /**
      * 批量删除健康评估记录
@@ -54,9 +57,17 @@ public interface IHealthAssessmentService extends IService<HealthAssessment>
 
     /**
      * 删除健康评估记录信息
-     * 
+     *
      * @param id 健康评估记录主键
      * @return 结果
      */
     public int deleteHealthAssessmentById(Long id);
+
+    /**
+     * AI评估流程：保存评估数据 → 第一阶段AI分析（能力评估）→ 第二阶段AI分析（体检报告评估）→ 保存结果
+     *
+     * @param elderAssessmentDto 老人评估数据
+     * @return 评估ID
+     */
+    public Long processAssessment(ElderAssessmentDto elderAssessmentDto);
 }

@@ -1,6 +1,8 @@
 package com.xhzb.nursing.mapper;
 
 import java.util.List;
+
+import com.xhzb.nursing.domain.HealthAssessmentDataCollection;
 import org.apache.ibatis.annotations.Mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.xhzb.nursing.domain.HealthAssessment;
@@ -16,11 +18,11 @@ public interface HealthAssessmentMapper extends BaseMapper<HealthAssessment>
 {
     /**
      * 查询健康评估记录
-     * 
+     *
      * @param id 健康评估记录主键
      * @return 健康评估记录
      */
-    public HealthAssessment selectHealthAssessmentById(Long id);
+    public HealthAssessmentDataCollection selectHealthAssessmentById(Long id);
 
     /**
      * 查询健康评估记录列表

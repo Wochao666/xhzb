@@ -84,7 +84,7 @@ public class HealthAssessmentReportServiceImpl extends ServiceImpl<HealthAssessm
 
     /**
      * 删除健康评估报告信息
-     * 
+     *
      * @param id 健康评估报告主键
      * @return 结果
      */
@@ -92,5 +92,19 @@ public class HealthAssessmentReportServiceImpl extends ServiceImpl<HealthAssessm
     public int deleteHealthAssessmentReportById(String id)
     {
         return removeById(id)? 1 : 0;
+    }
+
+    /**
+     * 根据健康评估ID查询报告
+     *
+     * @param healthAssessmentId 健康评估ID
+     * @return 健康评估报告
+     */
+    @Override
+    public HealthAssessmentReport getByHealthAssessmentId(Long healthAssessmentId)
+    {
+        return lambdaQuery()
+                .eq(HealthAssessmentReport::getHealthAssessmentId, healthAssessmentId)
+                .one();
     }
 }
