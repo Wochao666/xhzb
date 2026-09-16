@@ -2,6 +2,7 @@ package com.xhzb.nursing.controller;
 
 import java.util.List;
 
+import com.xhzb.common.utils.uuid.UUID;
 import com.xhzb.oss.client.OSSAliyunFileStorageService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,6 +26,7 @@ import com.xhzb.nursing.domain.KnowledgeBase;
 import com.xhzb.nursing.service.IKnowledgeBaseService;
 import com.xhzb.common.utils.poi.ExcelUtil;
 import com.xhzb.common.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 知识库主Controller
@@ -39,8 +41,7 @@ public class KnowledgeBaseController extends BaseController {
     @Autowired
     private IKnowledgeBaseService knowledgeBaseService;
     @Autowired
-    private OSSAliyunFileStorageService ossAliyunFileStorageService;
-
+    private OSSAliyunFileStorageService fileStorageService;
     /**
      * 查询知识库主列表
      */
@@ -112,11 +113,27 @@ public class KnowledgeBaseController extends BaseController {
     /**
      * 上传文件
      */
+
+
     @PostMapping("/upload")
-    public AjaxResult uploadFile() throws Exception {
+    public AjaxResult uploadFile(MultipartFile file) throws Exception {
+        try {
+            //文件名--->UUID.后缀
+            String originalFilename = file.getOriginalFilename();
+            String extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            String filename = UUID.randomUUID().toString() + extension;
 
+            //把文件上传到oss中
+            String url = fileStorageService.store(filename, file.getInputStream());
 
-        return success();
+            AjaxResult ajax = AjaxResult.success();
+            ajax.put("url", url);
+            ajax.put("fileName", url);
+            ajax.put("originalFilename", file.getOriginalFilename());
+            return ajax;
+        } catch (Exception e) {
+            return AjaxResult.error(e.getMessage());
+        }
     }
 
 

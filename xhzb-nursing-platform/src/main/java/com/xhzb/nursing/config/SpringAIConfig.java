@@ -6,7 +6,12 @@ import com.xhzb.nursing.tool.NursingProjectTool;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.transformer.splitter.TextSplitter;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -47,7 +52,16 @@ public class SpringAIConfig {
      * @return
      */
     @Bean
-    public ChatClient chatClient(OpenAiChatModel openAiChatModel, NursingProjectTool nursingProjectTool, RedisChatMemoryService redisChatMemoryService) {
+    public ChatClient chatClient(OpenAiChatModel openAiChatModel, NursingProjectTool nursingProjectTool, RedisChatMemoryService redisChatMemoryService, VectorStore vectorStore) {
+
+        // 检索rag的数据
+        QuestionAnswerAdvisor questionAnswerAdvisor = QuestionAnswerAdvisor
+                .builder(vectorStore)
+                .searchRequest(SearchRequest.builder()
+                        .similarityThreshold(0.7d)
+                        .topK(10)
+                        .build())
+                .build();
 
         //创建调用大模型的客户端对象
         return ChatClient.builder(openAiChatModel)
@@ -57,10 +71,20 @@ public class SpringAIConfig {
                         new SimpleLoggerAdvisor(),
                         MessageChatMemoryAdvisor
                                 .builder(redisChatMemoryService)
-                                .build()//创建ChatMemoryAdvisor给到大模型，去实现会话聊天记忆,添加日志输出
+                                .build(),//创建ChatMemoryAdvisor给到大模型，去实现会话聊天记忆,添加日志输出
+                        questionAnswerAdvisor
                 )
                 .build();
     }
 
-//其他返回ChatClient的方法都注释，只留下上面openai方式一个即可
+    @Bean
+    public TextSplitter textSplitter() {
+        return TokenTextSplitter.builder()
+                .withChunkSize(500)  //目标块大小  token数
+                .withMinChunkSizeChars(200) // 最小块的字符数
+                .withMinChunkLengthToEmbed(10) // 最小的文本字符长度
+                .withMaxNumChunks(10000)  //文档最大块数
+                .withKeepSeparator(false)   //不保留换行符
+                .build();
+    }
 }
