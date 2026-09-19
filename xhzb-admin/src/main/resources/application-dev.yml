@@ -92,5 +92,5 @@ oss:
   bucketName: ai-web-2026-wuchao
 
 wechat:
-  appid: wx4717e65ac0e8c8de
-  secret: e15e78ed693d0b829a522ddbf5b79d03
+  appid: wx8a55ef49a7ae56dd
+  secret: e15e78ed693d0b829a522ddbf5b79d03  # 建议改为 appsecret

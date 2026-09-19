@@ -11,6 +11,10 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 微信服务实现类
+ * 实现WechatService接口，处理与微信小程序相关的业务逻辑
+ */
 @Service
 public class WechatServiceImpl implements WechatService {
 
@@ -33,25 +37,26 @@ public class WechatServiceImpl implements WechatService {
 
 
     /**
-     * 获取openid
-     * @param code
-     * @return
+     * 获取openid的方法
+     *
+     * @param code 微信小程序端登录获取的code
+     * @return 返回用户的openid
      */
     @Override
     public String getOpenid(String code) {
 
         //获取公共参数
-        Map<String,Object> paramMap = getAppConfig();
-        paramMap.put("js_code",code);
+        Map<String, Object> paramMap = getAppConfig();
+        paramMap.put("js_code", code);
 
         String result = HttpUtil.get(REQUEST_URL, paramMap);
         //是一个map
         JSONObject jsonObject = JSONUtil.parseObj(result);
         //判断接口响应是否出错
-        if(ObjectUtil.isNotEmpty(jsonObject.getInt("errcode"))){
+        if (ObjectUtil.isNotEmpty(jsonObject.getInt("errcode"))) {
             throw new RuntimeException(jsonObject.getStr("errmsg"));
         }
-
+        //获取openid
         String openid = jsonObject.getStr("openid");
 
         return openid;
@@ -59,17 +64,25 @@ public class WechatServiceImpl implements WechatService {
 
     /**
      * 封装公共参数
-     * @return
+     * <p>
+     * 该方法用于将应用的appid和secret封装到一个Map中，便于后续API调用时使用
+     *
+     * @return 返回一个包含appid和secret的Map集合
      */
     private Map<String, Object> getAppConfig() {
+        // 创建一个新的HashMap实例，用于存储参数
         Map<String, Object> paramMap = new HashMap<>();
-        paramMap.put("appid",appid);
-        paramMap.put("secret",secret);
+        // 向Map中添加appid参数
+        paramMap.put("appid", appid);
+        // 向Map中添加secret参数
+        paramMap.put("secret", secret);
+        // 返回包含参数的Map
         return paramMap;
     }
 
     /**
      * 获取手机号
+     *
      * @param detailCode
      * @return
      */
@@ -77,15 +90,15 @@ public class WechatServiceImpl implements WechatService {
     public String getPhone(String detailCode) {
 
         String token = getToken();
-        String url = PHONE_REQUEST_URL+token;
+        String url = PHONE_REQUEST_URL + token;
         Map<String, Object> paramMap = new HashMap<>();
-        paramMap.put("code",detailCode);
+        paramMap.put("code", detailCode);
         //发起请求
         String result = HttpUtil.post(url, JSONUtil.toJsonStr(paramMap));
         //是一个map
         JSONObject jsonObject = JSONUtil.parseObj(result);
         //判断接口响应是否出错
-        if(jsonObject.getInt("errcode") != 0){
+        if (jsonObject.getInt("errcode") != 0) {
             throw new RuntimeException(jsonObject.getStr("errmsg"));
         }
 
@@ -94,6 +107,7 @@ public class WechatServiceImpl implements WechatService {
 
     /**
      * 获取token
+     *
      * @return
      */
     private String getToken() {
@@ -104,7 +118,7 @@ public class WechatServiceImpl implements WechatService {
         //是一个map
         JSONObject jsonObject = JSONUtil.parseObj(result);
         //判断接口响应是否出错
-        if(ObjectUtil.isNotEmpty(jsonObject.getInt("errcode"))){
+        if (ObjectUtil.isNotEmpty(jsonObject.getInt("errcode"))) {
             throw new RuntimeException(jsonObject.getStr("errmsg"));
         }
 

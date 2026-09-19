@@ -2,6 +2,7 @@ package com.xhzb.nursing.controller;
 
 import java.util.List;
 
+import com.xhzb.nursing.domain.dto.health.CheckInApplyDto;
 import com.xhzb.nursing.domain.vo.CheckInDetailVo;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -120,4 +121,10 @@ public class CheckInController extends BaseController
         CheckInDetailVo checkInDetailVo = checkInService.detail(id);
         return success(checkInDetailVo);
     }
+    @PostMapping("/apply")
+    public AjaxResult apply(@RequestBody CheckInApplyDto dto){
+        checkInService.apply(dto);
+        return AjaxResult.success();
+    }
+
 }
