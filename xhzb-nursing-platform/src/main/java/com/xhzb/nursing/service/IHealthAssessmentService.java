@@ -1,6 +1,8 @@
 package com.xhzb.nursing.service;
 
 import java.util.List;
+
+import com.xhzb.nursing.domain.Elder;
 import com.xhzb.nursing.domain.HealthAssessment;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.xhzb.nursing.domain.HealthAssessmentDataCollection;
@@ -70,4 +72,11 @@ public interface IHealthAssessmentService extends IService<HealthAssessment>
      * @return 评估ID
      */
     public Long processAssessment(ElderAssessmentDto elderAssessmentDto);
+
+    /**
+     * 根据健康评估id查询老人信息
+     * @param id
+     * @return
+     */
+    Elder getElderById(Long id);
 }

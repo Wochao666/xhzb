@@ -6,6 +6,7 @@ import com.xhzb.common.core.domain.AjaxResult;
 import com.xhzb.common.core.domain.R;
 import com.xhzb.common.enums.BusinessType;
 import com.xhzb.nursing.domain.Floor;
+import com.xhzb.nursing.domain.vo.TreeVo;
 import com.xhzb.nursing.service.IFloorService;
 import com.xhzb.nursing.domain.vo.FloorVo;
 import io.swagger.v3.oas.annotations.Operation;
@@ -96,4 +97,11 @@ public class FloorController extends BaseController
         List<Floor> list = floorService.selectAllByNur();
         return R.ok(list);
     }
+    @GetMapping("/getRoomAndBedByBedStatus/{status}")
+    @Operation(summary = "按照状态查询楼层房间床位-树形结构")
+    public R<List<TreeVo>> getRoomAndBedByBedStatus(@Schema(name = "床位状态(未入住0, 已入住1)",requiredMode = Schema.RequiredMode.REQUIRED) @PathVariable("status") Integer status){
+        List<TreeVo> list = floorService.getRoomAndBedByBedStatus(status);
+        return R.ok(list);
+    }
+
 }

@@ -4,7 +4,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.xhzb.nursing.mapper.FloorMapper">
     
-    <resultMap type="Floor" id="FloorResult">
+    <resultMap type="com.xhzb.nursing.domain.Floor" id="FloorResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
         <result property="code"    column="code"    />
@@ -19,7 +19,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, name, code, create_time, update_time, create_by, update_by, remark from floor
     </sql>
 
-    <select id="selectFloorList" parameterType="Floor" resultMap="FloorResult">
+    <select id="selectFloorList" parameterType="com.xhzb.nursing.domain.Floor" resultMap="FloorResult">
         <include refid="selectFloorVo"/>
         <where>  
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
@@ -39,11 +39,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                  left join bed b on b.room_id = r.id
                  left join elder e on e.bed_id = b.id
         where b.bed_status = 1
-        group by f.id
-        order by code, create_time desc
+        group by f.id, f.name, f.code, f.create_time, f.update_time, f.create_by, f.update_by, f.remark
+        order by f.code, f.create_time desc
     </select>
 
-    <insert id="insertFloor" parameterType="Floor" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertFloor" parameterType="com.xhzb.nursing.domain.Floor" useGeneratedKeys="true" keyProperty="id">
         insert into floor
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="name != null">name,</if>
@@ -65,7 +65,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
     </insert>
 
-    <update id="updateFloor" parameterType="Floor">
+    <update id="updateFloor" parameterType="com.xhzb.nursing.domain.Floor">
         update floor
         <trim prefix="SET" suffixOverrides=",">
             <if test="name != null">name = #{name},</if>
@@ -89,4 +89,38 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <resultMap id="TreeVoResultMap" type="com.xhzb.nursing.domain.vo.TreeVo">
+        <!--映射楼层-->
+        <result property="value" column="f_id"></result>
+        <result property="label" column="f_name"></result>
+        <collection property="children" ofType="com.xhzb.nursing.domain.vo.TreeVo">
+            <!--映射房间-->
+            <result property="value" column="r_id"></result>
+            <result property="label" column="r_code"></result>
+            <collection property="children" ofType="com.xhzb.nursing.domain.vo.TreeVo">
+                <!--映射床位-->
+                <result property="value" column="b_id"></result>
+                <result property="label" column="b_bed_number"></result>
+            </collection>
+        </collection>
+    </resultMap>
+    <select id="getRoomAndBedByBedStatus" resultMap="TreeVoResultMap"
+            parameterType="java.lang.Integer">
+        select
+            f.id f_id,
+            f.name f_name,
+            r.id r_id,
+            r.code r_code,
+            b.id b_id,
+            b.bed_number b_bed_number
+        from bed b
+                 left join room r on b.room_id = r.id
+                 left join floor f on r.floor_id = f.id
+        where b.bed_status = #{status}
+          and f.name is not null
+          and r.code is not null
+          and b.bed_number is not null
+        order by f.name,r.code,b.bed_number
+    </select>
 </mapper>

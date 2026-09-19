@@ -2,6 +2,7 @@ package com.xhzb.nursing.controller;
 
 import java.util.List;
 
+import com.xhzb.nursing.domain.Elder;
 import com.xhzb.nursing.domain.dto.health.ElderAssessmentDto;
 import com.xhzb.nursing.domain.dto.health.HealthAssessmentDto;
 import jakarta.servlet.http.HttpServletResponse;
@@ -147,5 +148,17 @@ public class HealthAssessmentController extends BaseController
             @PathVariable("id") Long id)
     {
         return success(healthAssessmentReportService.getByHealthAssessmentId(id));
+    }
+
+    /**
+     * 查看老人信息详情(入住字段填充)
+     */
+    @GetMapping("/elder/{id}")
+    @Operation(summary = "查看老人信息详情(入住字段填充)")
+    public AjaxResult findElderById(@Schema(name = "老人ID", requiredMode = Schema.RequiredMode.REQUIRED)
+                                    @PathVariable("id") Long id)
+    {
+        Elder elder = healthAssessmentService.getElderById(id);
+        return success(elder);
     }
 }

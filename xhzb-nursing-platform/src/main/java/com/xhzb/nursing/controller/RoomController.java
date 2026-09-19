@@ -105,5 +105,11 @@ public class RoomController extends BaseController
     {
         return toAjax(roomService.deleteRoomByIds(ids));
     }
+    @GetMapping("/one/{id}")
+    @Operation(summary = "按照房间id查询楼层、房间、价格")
+    public R<RoomVo> getRoomById(@Schema(name = "房间ID", requiredMode = Schema.RequiredMode.REQUIRED) @PathVariable("id") Long id){
+        RoomVo roomVo = roomService.getRoomById(id);
+        return R.ok(roomVo);
+    }
 
 }

@@ -90,3 +90,7 @@ oss:
   accessKeyId: ${OSS_ACCESS_KEY_ID}
   accessKeySecret: ${OSS_ACCESS_KEY_SECRET}
   bucketName: ai-web-2026-wuchao
+
+wechat:
+  appid: wx4717e65ac0e8c8de
+  secret: e15e78ed693d0b829a522ddbf5b79d03

@@ -11,6 +11,7 @@ import cn.hutool.json.JSONUtil;
 import com.xhzb.common.exception.base.BaseException;
 import com.xhzb.common.utils.DateUtils;
 import com.xhzb.common.utils.SecurityUtils;
+import com.xhzb.nursing.domain.Elder;
 import com.xhzb.nursing.domain.HealthAssessmentDataCollection;
 import com.xhzb.nursing.domain.HealthAssessmentReport;
 import com.xhzb.nursing.domain.dto.health.BasicInfo;
@@ -504,5 +505,40 @@ public class HealthAssessmentServiceImpl extends ServiceImpl<HealthAssessmentMap
     @Override
     public int deleteHealthAssessmentById(Long id) {
         return removeById(id) ? 1 : 0;
+    }
+
+    /**
+     * 根据健康评估id查询老人信息
+     *
+     * @param id 健康评估ID
+     * @return Elder 老人信息对象
+     */
+    @Override
+    public Elder getElderById(Long id) {
+        //根据id获取健康评估信息  为什么要获取评估信息？ 获取健康评估详情信息
+        HealthAssessment healthAssessment = getById(id);
+        //获取健康评估详情信息
+        HealthAssessmentDataCollection healthAssessmentDataCollection = healthAssessmentDataCollectionService.getById(id);
+        //将json字符串转换为JSONObject  map 功能强大
+        JSONObject jsonObject = JSONUtil.parseObj(healthAssessmentDataCollection.getBasicInfo());
+        //将healthAssessment封装到Elder
+        Elder elder = new Elder();
+        // 电话号码
+        elder.setPhone(jsonObject.get("providerContact",String.class));
+        // 医疗付款方式
+        elder.setMedicalPaymentMethod(jsonObject.get("medicalPaymentMethod",String.class));
+        elder.setCoreSuggestion(healthAssessment.getCoreSuggestion().toString());
+        elder.setNation(jsonObject.get("nation",String.class));
+        elder.setEducationLevel(jsonObject.get("educationLevel",String.class));
+        elder.setIdCardNo(jsonObject.get("idCard",String.class));
+        elder.setName(jsonObject.get("elderName",String.class));
+        elder.setSocialSecurityCard(jsonObject.get("socialSecurityCard",String.class));
+        elder.setLivingSituation(jsonObject.get("livingSituation",String.class));
+        elder.setReligiousBelief(jsonObject.get("religiousBelief",String.class));
+        elder.setEconomicSource(jsonObject.get("economicSource",String.class));
+        elder.setMaritalStatus(jsonObject.get("maritalStatus",String.class));
+
+        //返回老人信息
+        return elder;
     }
 }

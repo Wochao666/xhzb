@@ -67,5 +67,10 @@ public interface RoomMapper extends BaseMapper<Room>
     List<RoomVo> selectByFloorId(Long floorId);
 
     List<RoomVo> selectByFloorIdWithNur(Long floorId);
-
+    /**
+     * 根据房间id查询房间价格信息
+     * @param id
+     * @return
+     */
+    RoomVo getRoomById(Long id);
 }

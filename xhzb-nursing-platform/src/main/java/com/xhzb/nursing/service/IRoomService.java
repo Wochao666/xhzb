@@ -8,15 +8,14 @@ import java.util.List;
 
 /**
  * 房间Service接口
- * 
+ *
  * @author ruoyi
  * @date 2025-03-28
  */
-public interface IRoomService extends IService<Room>
-{
+public interface IRoomService extends IService<Room> {
     /**
      * 查询房间
-     * 
+     *
      * @param id 房间主键
      * @return 房间
      */
@@ -24,7 +23,7 @@ public interface IRoomService extends IService<Room>
 
     /**
      * 查询房间列表
-     * 
+     *
      * @param room 房间
      * @return 房间集合
      */
@@ -32,7 +31,7 @@ public interface IRoomService extends IService<Room>
 
     /**
      * 新增房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
@@ -40,7 +39,7 @@ public interface IRoomService extends IService<Room>
 
     /**
      * 修改房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
@@ -48,7 +47,7 @@ public interface IRoomService extends IService<Room>
 
     /**
      * 批量删除房间
-     * 
+     *
      * @param ids 需要删除的房间主键集合
      * @return 结果
      */
@@ -56,6 +55,7 @@ public interface IRoomService extends IService<Room>
 
     /**
      * 根据楼层 id 获取房间视图对象列表
+     *
      * @param floorId
      * @return
      */
@@ -63,9 +63,17 @@ public interface IRoomService extends IService<Room>
 
     /**
      * 获取所有房间（负责老人）
+     *
      * @param floorId
      * @return
      */
     List<RoomVo> getRoomsWithNurByFloorId(Long floorId);
 
+    /**
+     * 根据房间id查询房间价格信息
+     *
+     * @param id
+     * @return
+     */
+    RoomVo getRoomById(Long id);
 }

@@ -111,17 +111,18 @@ public class TokenService
      * @param loginUser 用户信息
      * @return 令牌
      */
-    public String createToken(LoginUser loginUser)
+    public String createToken(LoginUser loginUser)  // 方法：创建用户令牌
     {
-        String token = IdUtils.fastUUID();
-        loginUser.setToken(token);
-        setUserAgent(loginUser);
-        refreshToken(loginUser);
+        String token = IdUtils.fastUUID();  // 生成UUID作为令牌
+        loginUser.setToken(token);  // 设置令牌到用户信息中
+        setUserAgent(loginUser);  // 设置用户代理信息
+        refreshToken(loginUser);  // 刷新用户令牌
 
-        Map<String, Object> claims = new HashMap<>();
-        claims.put(Constants.LOGIN_USER_KEY, token);
-        claims.put(Constants.JWT_USERNAME, loginUser.getUsername());
-        return createToken(claims);
+        Map<String, Object> claims = new HashMap<>();  // 创建声明Map
+        claims.put(Constants.LOGIN_USER_KEY, token);  // 存储令牌键值对
+        claims.put(Constants.JWT_USERNAME, loginUser.getUsername());  // 存储用户名键值对
+        claims.put(Constants.JWT_USERID, loginUser.getUserId());  // 存储用户ID键值对
+        return createToken(claims);  // 根据声明创建令牌
     }
 
     /**
