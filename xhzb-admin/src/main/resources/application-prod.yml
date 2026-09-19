@@ -79,11 +79,14 @@ springdoc:
     enabled: false
     path: /swagger-ui.html
     tags-sorter: alpha
+# 组配置列表
   group-configs:
-    - group: 'default'
-      display-name: '测试模块'
-      paths-to-match: '/**'
-      packages-to-scan: com.xhzb
+
+    # 默认组配置
+    - group: 'default'  # 组标识符，唯一标识一个配置组
+      display-name: '测试模块'  # 组的显示名称，用于UI展示
+      paths-to-match: '/**'  # 需要匹配的路径模式，/**表示匹配所有路径
+      packages-to-scan: com.xhzb  # 需要扫描的包名，用于自动发现组件
 # oss的配置，要根据自己实际情况来进行修改
 oss:
   endpoint: oss-cn-beijing.aliyuncs.com
