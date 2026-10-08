@@ -16,6 +16,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -53,6 +55,7 @@ public class RoomTypeController extends BaseController
     @Operation(summary = "查询所有房型列表")
     public AjaxResult list()
     {
+
         List<RoomType> list = roomTypeService.list();
         return success(list);
     }

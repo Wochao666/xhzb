@@ -15,6 +15,7 @@ import com.xhzb.common.core.domain.BaseEntity;
 @Schema(description = "知识库主对象")
 public class KnowledgeBase extends BaseEntity
 {
+//
     private static final long serialVersionUID = 1L;
 
     /** $column.columnComment */

@@ -2,6 +2,7 @@ package com.xhzb.nursing.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.xhzb.nursing.domain.RoomType;
+import com.xhzb.nursing.domain.vo.RoomVo;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -62,4 +63,6 @@ public interface RoomTypeMapper extends BaseMapper<RoomType>
      * @return 结果
      */
     public int deleteRoomTypeByIds(Long[] ids);
+
+    List<RoomVo> getRoomsWithDeviceByFloorId(Long floorId);
 }

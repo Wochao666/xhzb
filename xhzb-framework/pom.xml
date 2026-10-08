@@ -18,7 +18,7 @@
     <dependencies>
 
         <!-- SpringBoot Web容器 -->
-         <dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
@@ -57,6 +57,20 @@
         <dependency>
             <groupId>com.xhzb</groupId>
             <artifactId>xhzb-system</artifactId>
+        </dependency>
+
+        <!-- 华为云SDK -->
+        <dependency>
+            <groupId>com.huaweicloud.sdk</groupId>
+            <artifactId>huaweicloud-sdk-core</artifactId>
+            <version>3.1.76</version>
+        </dependency>
+
+        <!-- 华为云IoTDA SDK -->
+        <dependency>
+            <groupId>com.huaweicloud.sdk</groupId>
+            <artifactId>huaweicloud-sdk-iotda</artifactId>
+            <version>3.1.76</version>
         </dependency>
 
     </dependencies>

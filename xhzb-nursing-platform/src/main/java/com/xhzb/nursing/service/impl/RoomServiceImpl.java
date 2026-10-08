@@ -115,4 +115,9 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements IR
         return roomMapper.getRoomById(id);
     }
 
+    @Override
+    public List<RoomVo> getRoomsWithDeviceByFloorId(Long floorId) {
+        return roomMapper.getRoomsWithDeviceByFloorId(floorId);
+
+    }
 }

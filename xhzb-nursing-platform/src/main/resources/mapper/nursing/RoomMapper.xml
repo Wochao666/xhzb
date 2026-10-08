@@ -3,53 +3,33 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.xhzb.nursing.mapper.RoomMapper">
+
     <resultMap type="com.xhzb.nursing.domain.Room" id="RoomResult">
-        <result property="id" column="id"/>
-        <result property="code" column="code"/>
-        <result property="sort" column="sort"/>
-        <result property="typeName" column="type_name"/>
-        <result property="floorId" column="floor_id"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="isDeleted" column="is_deleted"/>
-        <result property="createBy" column="create_by"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="remark" column="remark"/>
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="sort"    column="sort"    />
+        <result property="typeName"    column="type_name"    />
+        <result property="floorId"    column="floor_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="remark"    column="remark"    />
     </resultMap>
 
     <sql id="selectRoomVo">
-        select id,
-               code,
-               sort,
-               type_name,
-               floor_id,
-               create_time,
-               update_time,
-               is_deleted,
-               create_by,
-               update_by,
-               remark
-        from room
+        select id, code, sort, type_name, floor_id, create_time, update_time, is_deleted, create_by, update_by, remark from room
     </sql>
 
     <select id="selectRoomList" parameterType="com.xhzb.nursing.domain.Room" resultMap="RoomResult">
         <include refid="selectRoomVo"/>
         <where>
-            <if test="code != null  and code != ''">
-                and code = #{code}
-            </if>
-            <if test="sort != null ">
-                and sort = #{sort}
-            </if>
-            <if test="typeName != null  and typeName != ''">
-                and type_name like concat('%', #{typeName}, '%')
-            </if>
-            <if test="floorId != null ">
-                and floor_id = #{floorId}
-            </if>
-            <if test="isDeleted != null ">
-                and is_deleted = #{isDeleted}
-            </if>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="sort != null "> and sort = #{sort}</if>
+            <if test="typeName != null  and typeName != ''"> and type_name like concat('%', #{typeName}, '%')</if>
+            <if test="floorId != null "> and floor_id = #{floorId}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
         </where>
     </select>
 
@@ -77,14 +57,20 @@
 
     <select id="selectByFloorId" resultMap="roomVoResultMap">
         select r.*,
-               f.name as fname,
+               f.name  as fname,
                rt.*,
-               b.id   as bid,
+               b.id    as bid,
                b.bed_number,
+               b.sort,
                b.bed_status,
                b.room_id,
-               e.name as ename,
-               e.id   as eid
+               b.create_by,
+               b.update_by,
+               b.remark,
+               b.create_time,
+               b.update_time,
+               e.name  as ename,
+               e.id    as eid
         from room r
                  left join floor f on f.id = r.floor_id
                  left join room_type rt on rt.name = r.type_name
@@ -93,6 +79,7 @@
         where r.floor_id = #{floorId}
         order by r.sort, r.create_time desc
     </select>
+
 
 
     <resultMap id="roomVoWithNurResultMap" type="com.xhzb.nursing.domain.vo.RoomVo">
@@ -111,7 +98,7 @@
             <collection property="userVos" ofType="com.xhzb.common.core.domain.entity.SysUser" column="eid"
                         select="com.xhzb.nursing.mapper.ElderMapper.selectUserByElderId">
                 <result column="nick_name" property="nickName"/>
-                <result column="user_id" property="userId"/>
+                <result column="userId" property="userId"/>
             </collection>
         </collection>
     </resultMap>
@@ -120,6 +107,7 @@
         select r.*,
                b.id   as bid,
                b.bed_number,
+               b.sort,
                b.bed_status,
                b.room_id,
                e.name as ename,
@@ -132,115 +120,148 @@
         order by r.sort, r.create_time desc
     </select>
 
+    <resultMap id="roomOneResultMap" type="com.xhzb.nursing.domain.vo.RoomVo">
+        <result property="floorName" column="floor_name"/>
+        <result property="floorId" column="floor_id"/>
+        <result property="roomId" column="room_id"/>
+        <result property="code" column="code"/>
+        <result property="price" column="price"/>
+    </resultMap>
+
+    <select id="selectRoomOneById" parameterType="Long" resultMap="roomOneResultMap">
+        select f.name  as floor_name,
+               r.floor_id,
+               r.id     as room_id,
+               r.code,
+               rt.price as price
+        from room r
+                 left join floor f on f.id = r.floor_id
+                 left join room_type rt on rt.name = r.type_name
+        where r.id = #{id}
+    </select>
+
+    <resultMap id="deviceVoResultMap" type="com.xhzb.nursing.domain.vo.DeviceVo">
+        <id property="id" column="id"/>
+        <result property="iotId" column="iot_id"/>
+        <result property="deviceName" column="device_name"/>
+        <result property="productKey" column="product_key"/>
+        <result property="productName" column="product_name"/>
+    </resultMap>
+
+    <!-- 查询房间绑定的智能设备（物理位置类型=1房间） -->
+    <select id="selectDeviceByRoomId" parameterType="Long" resultMap="deviceVoResultMap">
+        select id, iot_id, device_name, product_key, product_name
+        from device
+        where location_type = 1
+          and physical_location_type = 1
+          and binding_location = #{roomId}
+    </select>
+
+    <!-- 查询床位绑定的智能设备（物理位置类型=2床位） -->
+    <select id="selectDeviceByBedId" parameterType="Long" resultMap="deviceVoResultMap">
+        select id, iot_id, device_name, product_key, product_name
+        from device
+        where location_type = 1
+          and physical_location_type = 2
+          and binding_location = #{bedId}
+    </select>
+
+    <resultMap id="roomWithDeviceResultMap" type="com.xhzb.nursing.domain.vo.RoomVo">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="floorId" column="floor_id"/>
+        <result property="floorName" column="fname"/>
+        <result property="price" column="price"/>
+        <collection property="deviceVos" ofType="com.xhzb.nursing.domain.vo.DeviceVo" column="id"
+                    select="selectDeviceByRoomId"/>
+        <collection property="bedVoList" ofType="com.xhzb.nursing.domain.vo.BedVo">
+            <id column="bid" property="id"/>
+            <result column="bed_number" property="bedNumber"/>
+            <result column="bed_status" property="bedStatus"/>
+            <result column="room_id" property="roomId"/>
+            <result column="ename" property="ename"/>
+            <result column="eid" property="elderId"/>
+            <collection property="deviceVos" ofType="com.xhzb.nursing.domain.vo.DeviceVo" column="bid"
+                        select="selectDeviceByBedId"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectByFloorIdWithDevice" parameterType="Long" resultMap="roomWithDeviceResultMap">
+        select r.id,
+               r.code,
+               r.floor_id,
+               f.name   as fname,
+               rt.price as price,
+               b.id     as bid,
+               b.bed_number,
+               b.bed_status,
+               b.room_id,
+               e.name   as ename,
+               e.id     as eid
+        from room r
+                 left join floor f on f.id = r.floor_id
+                 left join room_type rt on rt.name = r.type_name
+                 left join bed b on b.room_id = r.id
+                 left join elder e on e.bed_id = b.id
+        where r.floor_id = #{floorId}
+          and r.is_deleted = 0
+          and (
+            -- 房间绑定了智能设备
+            exists (select 1 from device d where d.location_type = 1 and d.physical_location_type = 1 and d.binding_location = r.id)
+                or
+                -- 房间下的床位绑定了智能设备
+            exists (select 1 from bed tb join device td on td.location_type = 1 and td.physical_location_type = 2 and td.binding_location = tb.id where tb.room_id = r.id)
+            )
+        order by r.sort, r.create_time desc
+    </select>
+
     <insert id="insertRoom" parameterType="com.xhzb.nursing.domain.Room" useGeneratedKeys="true" keyProperty="id">
         insert into room
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="code != null">
-                code,
-            </if>
-            <if test="sort != null">
-                sort,
-            </if>
-            <if test="typeName != null">
-                type_name,
-            </if>
-            <if test="floorId != null">
-                floor_id,
-            </if>
-            <if test="createTime != null">
-                create_time,
-            </if>
-            <if test="updateTime != null">
-                update_time,
-            </if>
-            <if test="isDeleted != null">
-                is_deleted,
-            </if>
-            <if test="createBy != null">
-                create_by,
-            </if>
-            <if test="updateBy != null">
-                update_by,
-            </if>
-            <if test="remark != null">
-                remark,
-            </if>
+            <if test="code != null">code,</if>
+            <if test="sort != null">sort,</if>
+            <if test="typeName != null">type_name,</if>
+            <if test="floorId != null">floor_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="remark != null">remark,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="code != null">
-                #{code},
-            </if>
-            <if test="sort != null">
-                #{sort},
-            </if>
-            <if test="typeName != null">
-                #{typeName},
-            </if>
-            <if test="floorId != null">
-                #{floorId},
-            </if>
-            <if test="createTime != null">
-                #{createTime},
-            </if>
-            <if test="updateTime != null">
-                #{updateTime},
-            </if>
-            <if test="isDeleted != null">
-                #{isDeleted},
-            </if>
-            <if test="createBy != null">
-                #{createBy},
-            </if>
-            <if test="updateBy != null">
-                #{updateBy},
-            </if>
-            <if test="remark != null">
-                #{remark},
-            </if>
+            <if test="code != null">#{code},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="typeName != null">#{typeName},</if>
+            <if test="floorId != null">#{floorId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="remark != null">#{remark},</if>
         </trim>
     </insert>
 
     <update id="updateRoom" parameterType="com.xhzb.nursing.domain.Room">
         update room
         <trim prefix="SET" suffixOverrides=",">
-            <if test="code != null">
-                code = #{code},
-            </if>
-            <if test="sort != null">
-                sort = #{sort},
-            </if>
-            <if test="typeName != null">
-                type_name = #{typeName},
-            </if>
-            <if test="floorId != null">
-                floor_id = #{floorId},
-            </if>
-            <if test="createTime != null">
-                create_time = #{createTime},
-            </if>
-            <if test="updateTime != null">
-                update_time = #{updateTime},
-            </if>
-            <if test="isDeleted != null">
-                is_deleted = #{isDeleted},
-            </if>
-            <if test="createBy != null">
-                create_by = #{createBy},
-            </if>
-            <if test="updateBy != null">
-                update_by = #{updateBy},
-            </if>
-            <if test="remark != null">
-                remark = #{remark},
-            </if>
+            <if test="code != null">code = #{code},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="typeName != null">type_name = #{typeName},</if>
+            <if test="floorId != null">floor_id = #{floorId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
         </trim>
         where id = #{id}
     </update>
 
     <delete id="deleteRoomById" parameterType="Long">
-        delete
-        from room
-        where id = #{id}
+        delete from room where id = #{id}
     </delete>
 
     <delete id="deleteRoomByIds" parameterType="String">
@@ -250,11 +271,6 @@
         </foreach>
     </delete>
 
-    <select id="getRoomById" resultType="com.xhzb.nursing.domain.vo.RoomVo">
-        select f.name floorName, f.id floorId, r.id roomId, r.code, rt.price
-        from floor f
-                 left join room r on f.id = r.floor_id
-                 left join room_type rt on rt.name = r.type_name
-        where r.id = #{id}
+    <select id="getRoomById" resultMap="roomVoResultMap">
     </select>
 </mapper>

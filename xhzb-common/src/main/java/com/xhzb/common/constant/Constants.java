@@ -170,4 +170,10 @@ public class Constants
      */
     public static final String[] JOB_ERROR_STR = { "java.net.URL", "javax.naming.InitialContext", "org.yaml.snakeyaml",
             "org.springframework", "org.apache", "com.xhzb.common.utils.file", "com.xhzb.common.config", "com.xhzb.generator" };
+
+
+    /**
+     * 设备最新上报数据缓存（Redis Hash：大key固定，小key为设备iotId）
+     */
+    public static final String IOT_DEVICE_DATA_HASH = "iot:device:data";
 }

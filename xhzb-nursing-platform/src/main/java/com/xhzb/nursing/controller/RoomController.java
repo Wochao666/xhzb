@@ -111,5 +111,8 @@ public class RoomController extends BaseController
         RoomVo roomVo = roomService.getRoomById(id);
         return R.ok(roomVo);
     }
-
+    @GetMapping("/getRoomsWithDeviceByFloorId/{floorId}")
+    public R<List<RoomVo>> getRoomsWithDeviceByFloorId(@PathVariable(name = "floorId") Long floorId){
+        return R.ok(roomService.getRoomsWithDeviceByFloorId(floorId));
+    }
 }

@@ -112,4 +112,6 @@ public class RoomTypeServiceImpl extends ServiceImpl<RoomTypeMapper, RoomType> i
         wrapper.eq(RoomType::getStatus,status);
         return list(wrapper);
     }
+
+
 }

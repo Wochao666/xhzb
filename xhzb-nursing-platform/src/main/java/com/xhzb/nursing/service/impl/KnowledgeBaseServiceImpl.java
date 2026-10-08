@@ -60,8 +60,10 @@ public class KnowledgeBaseServiceImpl extends ServiceImpl<KnowledgeBaseMapper, K
 
     /**
      * 新增知识库主
-     *
-     * @param knowledgeBase 知识库主
+     * 该方法用于处理知识库的添加，包括文件下载、PDF解析、文本分块、向量化存储等操作
+
+ *
+     * @param knowledgeBase 知识库主实体，包含文档信息等
      * @return 结果
      */
     @Override
@@ -96,6 +98,7 @@ public class KnowledgeBaseServiceImpl extends ServiceImpl<KnowledgeBaseMapper, K
         //6. 分批次存到向量库，比如 一批10条
         int batchSize = 10;
         for (int i = 0; i < idList.size(); i += batchSize) {
+            // 获取当前批次的文档列表
             List<Document> subList = documentList.subList(i, Math.min(i + batchSize, idList.size()));
             vectorStore.add(subList);
             log.info("已添加批次: {}, 数量: {}" ,(i / batchSize + 1) , subList.size());

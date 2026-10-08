@@ -29,5 +29,8 @@ public class RoomVo {
 
     @Schema(title = "床位列表")
     private List<BedVo> bedVoList;
-
+    /**
+     * 关联的设备
+     */
+    private List<DeviceInfo> deviceVos;
 }

@@ -68,4 +68,7 @@ public interface FloorMapper extends BaseMapper<Floor>
     List<Floor> selectAllByNur();
 
     List<TreeVo> getRoomAndBedByBedStatus(Integer status);
+//
+    List<FloorVo> getAllFloorsWithDevice();
+
 }

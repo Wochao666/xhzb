@@ -47,5 +47,8 @@ public class BedVo {
 
     @Schema(title = "护理员")
     private List<SysUser> userVos;
-
+    /**
+     * 关联的设备
+     */
+    private List<DeviceInfo> deviceVos;
 }
