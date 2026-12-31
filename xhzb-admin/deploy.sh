@@ -22,8 +22,15 @@ else
   echo "容器 $container_name 不存在"
 fi
 
+# 敏感环境变量文件（不提交到仓库）
+ENV_FILE="/usr/local/xhzb-admin/.env"
+ENV_OPTS=""
+if [ -f "$ENV_FILE" ]; then
+  ENV_OPTS="--env-file $ENV_FILE"
+fi
+
 # 启动容器
 echo "启动容器 $container_name"
 if [ $container_name = "xhzb-admin" ]; then
-    docker run -d --restart=always --name $container_name -v /usr/local/xhzb-admin/logs:/home/ruoyi/logs -p 9000:9000 $image_name:$image_tag
+    docker run -d --restart=always --name $container_name $ENV_OPTS -v /usr/local/xhzb-admin/logs:/home/ruoyi/logs -p 9000:9000 $image_name:$image_tag
 fi

@@ -15,7 +15,9 @@ ENV TZ=Asia/Shanghai
 # > /etc/timezone: 重定向输出到时区配置文件，覆盖原有内容
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-# 环境变量
+# 敏感环境变量（OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET / OPENAI_API_KEY）
+# 切勿写入 Dockerfile 或提交到仓库，请在 docker run 时通过 --env-file 或 -e 注入
+# 例如：docker run --env-file /usr/local/xhzb-admin/.env ...
 
 
 # 拷贝jar包
